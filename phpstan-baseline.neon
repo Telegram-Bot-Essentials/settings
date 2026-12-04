@@ -79,12 +79,6 @@ parameters:
 			path: src/DTOs/Setting.php
 
 		-
-			message: '#^Unreachable statement \- code above always terminates\.$#'
-			identifier: deadCode.unreachable
-			count: 1
-			path: src/DTOs/Setting.php
-
-		-
 			message: '#^Method TelegramBotEssentials\\Settings\\Models\\BotSetting\:\:bot\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\BelongsTo does not specify its types\: TRelatedModel, TDeclaringModel$#'
 			identifier: missingType.generics
 			count: 1
