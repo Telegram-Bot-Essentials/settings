@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Validator;
 use TelegramBotEssentials\Essence\Exceptions\TbeException;
 use TelegramBotEssentials\Essence\Models\Bot;
+use TelegramBotEssentials\Settings\DTOs\MenuButton;
 use TelegramBotEssentials\Settings\DTOs\Setting;
 use TelegramBotEssentials\Settings\Enums\SettingType;
 use TelegramBotEssentials\Settings\Models\BotSetting;
@@ -15,6 +16,9 @@ use TelegramBotEssentials\Settings\Models\BotSetting;
 class Settings
 {
     private Collection $settings;
+
+    /** @var list<MenuButton> */
+    private array $menuButtons = [];
 
     public function __construct()
     {
@@ -24,6 +28,17 @@ class Settings
     public function addSetting(Setting $setting): void
     {
         $this->settings->put($setting->key, $setting);
+    }
+
+    public function addMenuButton(MenuButton $button): void
+    {
+        $this->menuButtons[] = $button;
+    }
+
+    /** @return list<MenuButton> */
+    public function getMenuButtons(string $directory): array
+    {
+        return array_values(array_filter($this->menuButtons, fn (MenuButton $button) => $button->directory === $directory));
     }
 
     public function getSettings(): Collection
