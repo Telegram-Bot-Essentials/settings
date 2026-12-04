@@ -112,6 +112,15 @@ class BotSettingsFeature
             addInlineKeysSmartSorted($replyMarkup, $keys, 3);
         }
 
+        foreach ($depth ? settings()->getMenuButtons($depth) : [] as $button) {
+            $replyMarkup->row([
+                Keyboard::inlineButton([
+                    'text' => ($button->label)(),
+                    'callback_data' => ($button->callbackData)(),
+                ]),
+            ]);
+        }
+
         if ($depth) {
             $replyMarkup->row([
                 Keyboard::inlineButton([
