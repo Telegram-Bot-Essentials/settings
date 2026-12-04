@@ -6,6 +6,8 @@ stabilizes at 1.0 a `0.0.x` bump may carry breaking changes.
 
 ## [Unreleased]
 
+## [0.0.35] - 2026-12-04
+
 ### Added
 
 - `settings()->addMenuButton()`: put an action button inside a settings directory.
