@@ -12,6 +12,34 @@ class BotSettingsFeature
 {
     public static string $type = 'BTSTNG';
 
+    /** Longest key a button can carry and still leave room for the method and an option. */
+    private const MAX_KEY_IN_BUTTON = 36;
+
+    /**
+     * What a button carries for a setting key: the key itself, or a short
+     * digest when it would push the data past Telegram's 64-byte limit.
+     */
+    public static function ref(string $key): string
+    {
+        return strlen($key) <= self::MAX_KEY_IN_BUTTON ? $key : '~'.substr(hash('sha256', $key), 0, 16);
+    }
+
+    /** The setting key a button carried; a digest of a setting that is gone stays as it is. */
+    public static function key(string $ref): string
+    {
+        if (! str_starts_with($ref, '~')) {
+            return $ref;
+        }
+
+        foreach (settings()->getSettings() as $setting) {
+            if ($setting instanceof Setting && self::ref($setting->key) === $ref) {
+                return $setting->key;
+            }
+        }
+
+        return $ref;
+    }
+
     public static function menu(?string $depth = null): TelegramResponse
     {
         if ($depth === '') {
@@ -125,7 +153,7 @@ class BotSettingsFeature
             $replyMarkup->row([
                 Keyboard::inlineButton([
                     'text' => __('tbe::general.keys.back'),
-                    'callback_data' => encodeCallback(self::$type, 'menu', [self::cropLastDepth($depth)]),
+                    'callback_data' => encodeCallback(self::$type, 'menu', [self::ref(self::cropLastDepth($depth))]),
                 ]),
             ]);
         }
@@ -143,17 +171,17 @@ class BotSettingsFeature
             case SettingType::DIRECTORY:
                 return Keyboard::inlineButton([
                     'text' => $setting->getLabel().' '.$setting->getTypeEmoji(),
-                    'callback_data' => encodeCallback(self::$type, 'menu', [$setting->key]),
+                    'callback_data' => encodeCallback(self::$type, 'menu', [self::ref($setting->key)]),
                 ]);
             case SettingType::ENUM:
                 return Keyboard::inlineButton([
                     'text' => $setting->getTypeEmoji().' '.$setting->getLabel().': '.(settings()->get($setting->key) ?? __('tbe::general.status.notSet')),
-                    'callback_data' => encodeCallback(self::$type, 'update', [$setting->key]),
+                    'callback_data' => encodeCallback(self::$type, 'update', [self::ref($setting->key)]),
                 ]);
             default:
                 return Keyboard::inlineButton([
                     'text' => $setting->getLabel().' '.$setting->getTypeEmoji(),
-                    'callback_data' => encodeCallback(self::$type, 'update', [$setting->key]),
+                    'callback_data' => encodeCallback(self::$type, 'update', [self::ref($setting->key)]),
                 ]);
         }
     }
@@ -172,7 +200,7 @@ class BotSettingsFeature
         foreach ($options as $optionKey => $label) {
             $keys[] = Keyboard::inlineButton([
                 'text' => $label.' '.($currentValue == $optionKey ? '✅' : ''),
-                'callback_data' => encodeCallback(self::$type, 'select', [$setting->key, $optionKey]),
+                'callback_data' => encodeCallback(self::$type, 'select', [self::ref($setting->key), $optionKey]),
             ]);
         }
         if (count($keys) > 0) {
@@ -209,7 +237,7 @@ class BotSettingsFeature
             $exist = in_array((string) $optionKey, array_map('strval', $currentValue), true);
             $keys[] = Keyboard::inlineButton([
                 'text' => $value.' '.($exist ? '✅' : ''),
-                'callback_data' => encodeCallback(self::$type, 'multiSelect', [$setting->key, $optionKey, $exist]),
+                'callback_data' => encodeCallback(self::$type, 'multiSelect', [self::ref($setting->key), $optionKey, $exist]),
             ]);
         }
         if (count($keys) > 0) {

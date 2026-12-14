@@ -16,11 +16,12 @@ class BotSettingsQuery extends CallbackQuery
 
     public function menu(?string $depth = null): void
     {
-        BotSettingsFeature::menu($depth)->update();
+        BotSettingsFeature::menu($depth === null ? null : BotSettingsFeature::key($depth))->update();
     }
 
     public function update(string $key): void
     {
+        $key = BotSettingsFeature::key($key);
         $setting = settings()->getSetting($key);
 
         $this->answer(__('tbe-settings::bot_settings.messages.editing', ['label' => $setting->getLabel()]));
@@ -66,6 +67,7 @@ class BotSettingsQuery extends CallbackQuery
 
     public function select(string $key, string $optionKey): void
     {
+        $key = BotSettingsFeature::key($key);
         settings()->set($key, $optionKey);
 
         if ($key === 'locale') {
@@ -77,6 +79,7 @@ class BotSettingsQuery extends CallbackQuery
 
     public function multiSelect(string $key, string $optionKey, bool $remove): void
     {
+        $key = BotSettingsFeature::key($key);
         $setting = settings()->getSetting($key);
         $result = settings()->get($key);
         // The key, not the label: labels change with the language or a rename.

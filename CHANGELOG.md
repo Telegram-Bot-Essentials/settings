@@ -6,6 +6,12 @@ stabilizes at 1.0 a `0.0.x` bump may carry breaking changes.
 
 ## [Unreleased]
 
+## [0.0.36] - 2026-12-15
+
+### Fixed
+
+- Open settings with long keys: their buttons went over Telegram's 64-byte limit and the menu failed.
+
 ## [0.0.35] - 2026-12-04
 
 ### Added
